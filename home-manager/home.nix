@@ -47,7 +47,6 @@
   };
 
   home.packages = with pkgs; [
-    bitwarden-desktop
     cachix
     glow
     nerd-fonts.inconsolata-lgc
