@@ -215,6 +215,12 @@ in {
 
   programs.gh-dash.enable = true;
 
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings."*".IdentityAgent = "~/.bitwarden-ssh-agent.sock";
+  };
+
   programs.git = {
     enable = true;
     settings = {
