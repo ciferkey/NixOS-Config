@@ -12,11 +12,9 @@
       --transport streamablehttp \
       https://mcp.kagi.com/mcp
   '';
-  borgbase-mcp = pkgs.writeShellScript "borgbase-mcp" ''
-    export API_ACCESS_TOKEN="$(cat ${config.age.secrets.borgbase-api-token.path})"
-    exec ${lib.getExe pkgs.mcp-proxy} \
-      --transport streamablehttp \
-      https://api.borgbase.com/mcp
+  borgbase-mcp-headers = pkgs.writeShellScript "borgbase-mcp-headers" ''
+    ${lib.getExe pkgs.jq} -n --rawfile t ${config.age.secrets.borgbase-api-token.path} \
+      '{Authorization: "Bearer \($t | rtrimstr("\n"))"}'
   '';
 in {
   age.secrets.kagi-api-key = {
@@ -107,7 +105,8 @@ in {
       enabled = true;
     };
     servers.borgbase = {
-      command = "${borgbase-mcp}";
+      url = "https://api.borgbase.com/mcp";
+      headersHelper = "${borgbase-mcp-headers}"; # Claude Code-only key; mcp-proxy can't speak 2026-07-28
       enabled = true;
     };
     servers.nixos = {
@@ -246,7 +245,7 @@ in {
       };
       user = {
         name = "ciferkey";
-        email = "ciferkey@gmail.com";
+        email = "commits@matthewbrunelle.com";
       };
       pull.rebase = true;
       merge.tool = "nvimdiff";
@@ -274,6 +273,8 @@ in {
 
   programs.jujutsu = {
     enable = true;
+    # Share git identity
+    settings.user = config.programs.git.settings.user;
   };
 
   programs.lazygit = {

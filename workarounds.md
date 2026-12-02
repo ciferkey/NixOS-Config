@@ -21,6 +21,7 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | opencode lsp flag | `home-manager/personal.nix:116` | — | anomalyco/opencode#23566 resolves |
 | opencode experimental-subagents env var | `home-manager/personal.nix:133` | 2026-07-17 | a scoped env mechanism exists |
 | thunderbird-mcp two-half version skew | `home-manager/terminal.nix:106` | 2026-07-30 | upstream adds a version handshake, or the add-on is declarative |
+| BorgBase MCP native HTTP + headersHelper | `home-manager/terminal.nix:107` | 2026-12-02 | `mcp-proxy` speaks MCP `2026-07-28` |
 | zellij fish integration | `home-manager/terminal.nix:322` | 2026-02-18 | home-manager PR #6695 lands in the pinned rev |
 | SDDM → KWallet startup fix | `common.nix:153` | 2026-01-13 | KWallet starts under SDDM without `forceRun` |
 | Bitwarden in system profile for polkit | `common.nix:178` | 2026-11-29 | home-manager#5559 resolves |
@@ -164,6 +165,34 @@ the XPI matching the bridge version from the upstream releases page.
 the add-on becomes declaratively manageable.
 
 **Link** — https://github.com/TKasperczyk/thunderbird-mcp
+
+---
+
+### BorgBase MCP native HTTP + headersHelper
+
+**Issue** — `https://api.borgbase.com/mcp` accepts only the stateless MCP `2026-07-28`
+protocol (requires the `MCP-Protocol-Version` header and `io.modelcontextprotocol/*` `_meta`
+fields). `mcp-proxy` 0.13.0 (Python `mcp` 1.29) can't speak it, so the Kagi-style stdio bridge
+fails every `initialize` with `400 Bad Request` (`CONNECTION_CLOSED` in Claude Code).
+
+**Fix** — Claude Code connects directly over HTTP; a `headersHelper` script reads the agenix
+token at connect time, so it never sits in a file. `home-manager/terminal.nix:15-18,107-111`
+
+```nix
+servers.borgbase = {
+  url = "https://api.borgbase.com/mcp";
+  headersHelper = "${borgbase-mcp-headers}";
+  enabled = true;
+};
+```
+
+`headersHelper` is Claude Code-only: opencode's transform keeps just `url`/`headers`, so it gets
+an unauthenticated entry there.
+
+**Added** — 2026-12-02
+
+**Remove when** — `mcp-proxy` in nixpkgs supports `2026-07-28`; then revert to the shared
+`mcp-proxy` wrapper pattern (works for opencode too).
 
 ---
 
