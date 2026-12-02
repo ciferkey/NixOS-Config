@@ -12,10 +12,17 @@
       --transport streamablehttp \
       https://mcp.kagi.com/mcp
   '';
+  borgbase-mcp = pkgs.writeShellScript "borgbase-mcp" ''
+    export API_ACCESS_TOKEN="$(cat ${config.age.secrets.borgbase-api-token.path})"
+    exec ${lib.getExe pkgs.mcp-proxy} \
+      --transport streamablehttp \
+      https://api.borgbase.com/mcp
+  '';
 in {
   age.secrets.kagi-api-key = {
     rekeyFile = ./secrets/kagi_api_key.age;
   };
+  age.secrets.borgbase-api-token.rekeyFile = ./secrets/borgbase_api_token.age;
 
   age.rekey = {
     masterIdentities = [
@@ -97,6 +104,10 @@ in {
     enable = true;
     servers.kagi = {
       command = "${kagi-mcp}";
+      enabled = true;
+    };
+    servers.borgbase = {
+      command = "${borgbase-mcp}";
       enabled = true;
     };
     servers.nixos = {
