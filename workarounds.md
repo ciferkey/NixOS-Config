@@ -34,6 +34,7 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | NetworkManager-wait-online disabled | `common.nix:78` | 2025-12-04 | boot no longer hangs on it |
 | uv standalone Python `/etc/ssl/cert.pem` | `common.nix:168` | 2026-08-04 | nixpkgs ships `/etc/ssl/cert.pem`, or python-build-standalone finds NixOS certs |
 | nxv forced system libs opt-out | `home-manager/terminal.nix:149` | 2026-11-09 | nixpkgs `nxv` builds with `pkg-config`, `zstd`, and `sqlite` |
+| mcp-nixos readOnlyHint patch | `overlays/mcp-nixos.nix:1` | 2026-12-02 | utensils/mcp-nixos#225 merges and the release lands in nixpkgs |
 
 ---
 
@@ -526,6 +527,37 @@ paths = [(pkgs.nxv.overrideAttrs {dontCargoUseSystemLibs = true;})];
 **Link** — https://github.com/NixOS/nixpkgs/pull/537108,
 https://github.com/NixOS/nixpkgs/issues/570944, and
 https://github.com/NixOS/nixpkgs/issues/570940
+
+---
+
+## Python packaging
+
+### mcp-nixos readOnlyHint patch
+
+**Issue** — mcp-nixos 3.0.2 registers its `nix` and `nix_versions` tools without
+`readOnlyHint`, so MCP clients treat them as mutating: Claude Code asks for extra approval and
+blocks them in plan mode, although both only query.
+
+**Fix** — apply the PR's commit (pinned to `f9179176`, so force-pushes can't change the hash)
+via the `modifications` overlay, limited to `mcp_nixos/server.py` so the PR's new test stays
+out of `checkPhase`. `overlays/mcp-nixos.nix:1-14`, wired in at `overlays/default.nix:9`
+
+```nix
+mcp-nixos = prev.mcp-nixos.overridePythonAttrs (old: {
+  patches = (old.patches or []) ++ [(final.fetchpatch { ... })];
+});
+```
+
+The overlay is applied in both home-manager and NixOS, so `pkgs.mcp-nixos` in
+`home-manager/terminal.nix` picks it up unchanged.
+
+**Added** — 2026-12-02
+
+**Remove when** — utensils/mcp-nixos#225 merges and a release containing it lands in nixpkgs.
+The signal is the patch failing to apply on `rehome`; then delete `overlays/mcp-nixos.nix`
+and reset `modifications` to `final: prev: {}`.
+
+**Link** — https://github.com/utensils/mcp-nixos/pull/225
 
 ---
 
