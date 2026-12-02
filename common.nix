@@ -175,6 +175,7 @@
     kdePackages.plasma-integration
     kdePackages.plasma-nm
     tailscale-systray
+    pangolin-cli
     bitwarden-desktop # system profile so polkit sees its policy (home-manager#5559)
     #kdePackages.spectacle.override { tesseractLanguages = [ "eng" ]; } # For OCR in spectacle
   ];
