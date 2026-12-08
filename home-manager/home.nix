@@ -38,6 +38,10 @@
           omp
           ;
       })
+      # Tangled forge CLI (tg) and its stdio MCP server (tgmcp).
+      (final: prev: {
+        inherit (inputs.tg.packages.${prev.stdenv.hostPlatform.system}) tg tgmcp;
+      })
     ];
     # Configure your nixpkgs instance
     config = {
@@ -57,6 +61,7 @@
     omp
     poppler-utils # for pdf handling
     sox # for voice in claude code
+    tg
   ];
 
   programs.home-manager.enable = true;

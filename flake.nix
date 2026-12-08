@@ -46,6 +46,12 @@
       url = "github:notashelf/nvf";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Tangled forge CLI + MCP server; not in nixpkgs.
+    tg = {
+      url = "github:alyraffauf/tg";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {

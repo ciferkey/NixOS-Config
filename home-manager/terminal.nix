@@ -119,6 +119,10 @@ in {
       command = lib.getExe pkgs.thunderbird-mcp;
       enabled = true;
     };
+    servers.tangled = {
+      command = lib.getExe pkgs.tgmcp;
+      enabled = true;
+    };
   };
 
   # omp has no home-manager module and does not read ~/.config/mcp/mcp.json,
