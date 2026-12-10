@@ -64,6 +64,13 @@
     tg
   ];
 
+  # Pangolin DNS override only for *.internal (see workarounds.md)
+  xdg.configFile."pangolin/config.json".source = (pkgs.formats.json {}).generate "pangolin-config.json" {
+    disable_update_check = true;
+    log_level = "info";
+    up.match_domains_dns = ["*.internal"];
+  };
+
   programs.home-manager.enable = true;
 
   programs.thunderbird = {

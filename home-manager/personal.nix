@@ -124,9 +124,9 @@
         general.disable = true;
       };
     };
-    tui = {
-      theme = "zenburn";
-      plugin = ["oh-my-opencode-slim"];
+    cli = {
+      theme.name = "zenburn";
+      plugins = ["oh-my-opencode-slim"];
     };
   };
 

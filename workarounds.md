@@ -33,6 +33,7 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | Framework hibernate S4 rollback | `nixie/laptop.nix:45` | 2026-09-16 | the kernel stops wedging amdgpu on a hibernation rollback, or the spurious wakeup source is fixed |
 | esp32 plugdev group | `nixos/esp32.nix:9` | — | a module declares `plugdev` for us |
 | NetworkManager-wait-online disabled | `common.nix:78` | 2025-12-04 | boot no longer hangs on it |
+| Pangolin DNS limited to `*.internal` | `home-manager/home.nix:68` | 2026-12-09 | Pangolin's DNS proxy survives upstream loss, or match domains move to org config |
 | uv standalone Python `/etc/ssl/cert.pem` | `common.nix:168` | 2026-08-04 | nixpkgs ships `/etc/ssl/cert.pem`, or python-build-standalone finds NixOS certs |
 | nxv forced system libs opt-out | `home-manager/terminal.nix:149` | 2026-11-09 | nixpkgs `nxv` builds with `pkg-config`, `zstd`, and `sqlite` |
 | mcp-nixos readOnlyHint patch | `overlays/mcp-nixos.nix:1` | 2026-12-02 | utensils/mcp-nixos#225 merges and the release lands in nixpkgs |
@@ -490,6 +491,38 @@ systemd.services.NetworkManager-wait-online.enable = false;
 
 **Remove when** — boot no longer hangs on it (or a service genuinely needs network-online
 ordering).
+
+---
+
+## Networking
+
+### Pangolin DNS limited to `*.internal`
+
+**Issue** — `pangolin up` routes all DNS (`~.`) to its proxy on 100.96.128.1, which forwards
+non-resource names to the upstreams it captured at startup (192.168.1.1 and the router's Fios
+IPv6 GUA). After suspend/resume or a Fios prefix rotation that upstream is unreachable
+(`Both DNS servers failed`), so all DNS on the machine fails.
+
+**Fix** — manage `~/.config/pangolin/config.json` with `up.match_domains_dns = ["*.internal"]`
+so only `*.internal` goes through Pangolin. `home-manager/home.nix:68`
+
+```nix
+xdg.configFile."pangolin/config.json".source = (pkgs.formats.json {}).generate "pangolin-config.json" {
+  disable_update_check = true;
+  log_level = "info";
+  up.match_domains_dns = ["*.internal"];
+};
+```
+
+The file is a read-only store symlink, so `pangolin config set …` no longer works; edit the
+attrset instead. `accounts.json` and `logs/` stay unmanaged.
+
+**Added** — 2026-12-09
+
+**Remove when** — Pangolin's DNS proxy re-reads or survives upstream loss on resume/prefix
+change, or match domains can be set as org-level config in the Pangolin dashboard.
+
+**Related** — fosrl/cli PR #78 (stale-DNS cleanup, in 0.18.1); `match_domains_dns` added in CLI 0.15.0.
 
 ---
 
