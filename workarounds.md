@@ -474,14 +474,14 @@ non-resource names to the upstreams it captured at startup (192.168.1.1 and the 
 IPv6 GUA). After suspend/resume or a Fios prefix rotation that upstream is unreachable
 (`Both DNS servers failed`), so all DNS on the machine fails.
 
-**Fix** — manage `~/.config/pangolin/config.json` with `up.match_domains_dns = ["*.internal"]`
+**Fix** — manage `~/.config/pangolin/config.json` with `up.match_domains_dns = ["*.internal" "*.metioe.internal"]`
 so only `*.internal` goes through Pangolin. `home-manager/home.nix:68`
 
 ```nix
 xdg.configFile."pangolin/config.json".source = (pkgs.formats.json {}).generate "pangolin-config.json" {
   disable_update_check = true;
   log_level = "info";
-  up.match_domains_dns = ["*.internal"];
+  up.match_domains_dns = ["*.internal" "*.metioe.internal"];
 };
 ```
 

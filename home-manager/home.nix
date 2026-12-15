@@ -68,7 +68,7 @@
   xdg.configFile."pangolin/config.json".source = (pkgs.formats.json {}).generate "pangolin-config.json" {
     disable_update_check = true;
     log_level = "info";
-    up.match_domains_dns = ["*.internal"];
+    up.match_domains_dns = ["*.internal" "*.metioe.internal"];
   };
 
   programs.home-manager.enable = true;
