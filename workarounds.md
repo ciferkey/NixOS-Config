@@ -37,6 +37,7 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | uv standalone Python `/etc/ssl/cert.pem` | `common.nix:168` | 2026-08-04 | nixpkgs ships `/etc/ssl/cert.pem`, or python-build-standalone finds NixOS certs |
 | nxv forced system libs opt-out | `home-manager/terminal.nix:149` | 2026-11-09 | nixpkgs `nxv` builds with `pkg-config`, `zstd`, and `sqlite` |
 | mcp-nixos readOnlyHint patch | `overlays/mcp-nixos.nix:1` | 2026-12-02 | utensils/mcp-nixos#225 merges and the release lands in nixpkgs |
+| pangolin-cli completion cleanup | `overlays/pangolin-cli.nix:1` | 2026-12-07 | fosrl/cli#74 resolves, or the built `pangolin.fish` starts with `# fish completion` |
 
 ---
 
@@ -620,6 +621,33 @@ The signal is the patch failing to apply on `rehome`; then delete `overlays/mcp-
 and reset `modifications` to `final: prev: {}`.
 
 **Link** — https://github.com/utensils/mcp-nixos/pull/225
+
+---
+
+### pangolin-cli completion cleanup
+
+**Issue** — pangolin-cli 0.23.0 prints a "desktop client is now available" banner and two
+`failed to create /homeless-shelter/.config/pangolin...` errors to stdout. nixpkgs generates
+the completions at build time with `pangolin completion <shell>`, so this output lands at the
+top of each completion file. Fish runs the banner lines as commands on every tab-complete.
+
+**Fix** — in `postInstall`, delete every line before the first line starting with `#` in the
+fish, bash and zsh completion files. `overlays/pangolin-cli.nix:1-14`, wired in at
+`overlays/default.nix:9-11`
+
+```nix
+sed -i '0,/^#/{/^#/!d}' "$f"
+```
+
+`common.nix:178` keeps plain `pangolin-cli`; the `modifications` overlay is applied there.
+
+**Added** — 2026-12-07
+
+**Remove when** — fosrl/cli#74 is fixed, nixpkgs sets `HOME` or suppresses the banner for the
+completion step, or the upstream-built `pangolin.fish` starts with `# fish completion`. Then
+delete `overlays/pangolin-cli.nix` and its import in `overlays/default.nix`.
+
+**Link** — https://github.com/fosrl/cli/issues/74
 
 ---
 
