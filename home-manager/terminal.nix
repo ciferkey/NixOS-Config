@@ -170,6 +170,7 @@ in {
   in
     with pkgs; [
       docker-compose
+      forgejo-cli
       jq
       nxv-api
       python3
