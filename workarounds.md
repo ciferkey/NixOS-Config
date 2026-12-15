@@ -24,7 +24,6 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | BorgBase MCP native HTTP + headersHelper | `home-manager/terminal.nix:107` | 2026-12-02 | `mcp-proxy` speaks MCP `2026-07-28` |
 | zellij fish integration | `home-manager/terminal.nix:322` | 2026-02-18 | home-manager PR #6695 lands in the pinned rev |
 | SDDM → KWallet startup fix | `common.nix:153` | 2026-01-13 | KWallet starts under SDDM without `forceRun` |
-| Bitwarden in system profile for polkit | `common.nix:178` | 2026-11-29 | home-manager#5559 resolves |
 | Monitor EDID override (BenQ XL2420G) | `nixos/desktop.nix:12` | 2025-08-21 | monitor reports a usable EDID on AMD |
 | Bazzite chainload via EDK2 shell | `nixos/desktop.nix:22` | 2026-10-20 | systemd-boot loads from another disk's ESP, or a switch to GRUB/os-prober |
 | Steam Frame adapter 6 GHz regdom | `nixos/desktop.nix:37` | 2026-10-02 | NixOS selects a country automatically, or the adapter is retired |
@@ -241,35 +240,6 @@ kde.kwallet = {
 **Added** — 2026-01-13 / 2026-02-11
 
 **Remove when** — KWallet starts correctly under SDDM without `forceRun`.
-
----
-
-### Bitwarden in system profile for polkit
-
-**Issue** — Bitwarden desktop's "Unlock with system authentication" asks polkit to authorize
-`com.bitwarden.Bitwarden.unlock`. The package ships the action at
-`share/polkit-1/actions/com.bitwarden.Bitwarden.policy`, but polkit only reads actions from the
-system profile, so the policy never registers when the package comes from standalone
-home-manager (home-manager#5559). nixpkgs also carries `dont-auto-setup-biometrics.patch`, so
-the "Automatic setup not available" dialog is expected on NixOS; answer **No** and it works
-once the policy is registered (nixpkgs#371479).
-
-**Fix** — install `bitwarden-desktop` via `environment.systemPackages` instead of
-`home.packages`. `common.nix:178`
-
-```nix
-bitwarden-desktop
-```
-
-On the desktop (no fprintd) the polkit prompt falls back to a password.
-
-**Added** — 2026-11-29
-
-**Remove when** — home-manager#5559 is fixed (polkit actions from HM packages get registered);
-then the package can move back to `home-manager/home.nix`.
-
-**Link** — https://github.com/nix-community/home-manager/issues/5559 and
-https://github.com/NixOS/nixpkgs/issues/371479
 
 ---
 
@@ -657,7 +627,7 @@ Non-workaround cleanup items found alongside the above — flagged here so they 
 
 - **`flake.lock.orig`** — stray git merge-conflict leftover in the repo root (still contains
   conflict markers, from the obsidian-fix merge). Untracked; safe to delete.
-- **docker `autoEnable`** — `common.nix:226` is commented out with "this mysteriously
+- **docker `autoEnable`** — `common.nix:228` is commented out with "this mysteriously
   stopped working". Flag for revisiting.
 - **`nixpkgs-patcher`** — `flake.nix:43,78-81,110-121`: the whole build routes through
   `gepbird/nixpkgs-patcher`, but no PR patches are currently wired in (pure pass-through).
