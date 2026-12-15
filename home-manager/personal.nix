@@ -34,8 +34,7 @@
     obsidian
     picard
     pocket-casts
-    jetbrains.pycharm
-    jetbrains.rust-rover
+    jetbrains-toolbox
     rocmPackages.rocm-smi
     signal-desktop
     sone
@@ -50,6 +49,7 @@
   home = {
     username = "ciferkey";
     homeDirectory = "/home/ciferkey";
+    sessionPath = ["$HOME/.local/share/JetBrains/Toolbox/scripts"]; # Toolbox IDE launchers
   };
 
   programs.chromium = {
