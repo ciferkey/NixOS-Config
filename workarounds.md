@@ -15,14 +15,14 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 
 | Workaround | File | Added | Remove when |
 |---|---|---|---|
-| Firefox profile path pin | `home-manager/personal.nix:99` | 2026-06-23 | fresh `stateVersion` ≥ 26.05 install |
+| Firefox profile path pin | `home-manager/personal.nix:109` | 2026-06-23 | fresh `stateVersion` ≥ 26.05 install |
 | claude-code auto-compact window | `home-manager/terminal.nix:51` | 2026-06-23 | anthropics/claude-code#43989 resolves |
 | claude-code installation checks | `home-manager/terminal.nix:56` | 2026-06-23 | anthropics/claude-code#17289 resolves |
-| opencode lsp flag | `home-manager/personal.nix:116` | — | anomalyco/opencode#23566 resolves |
-| opencode experimental-subagents env var | `home-manager/personal.nix:133` | 2026-07-17 | a scoped env mechanism exists |
-| thunderbird-mcp two-half version skew | `home-manager/terminal.nix:106` | 2026-07-30 | upstream adds a version handshake, or the add-on is declarative |
-| BorgBase MCP native HTTP + headersHelper | `home-manager/terminal.nix:107` | 2026-12-02 | `mcp-proxy` speaks MCP `2026-07-28` |
-| zellij fish integration | `home-manager/terminal.nix:322` | 2026-02-18 | home-manager PR #6695 lands in the pinned rev |
+| opencode lsp flag | `home-manager/personal.nix:138` | — | anomalyco/opencode#23566 resolves |
+| opencode experimental-subagents env var | `home-manager/personal.nix:155` | 2026-07-17 | a scoped env mechanism exists |
+| thunderbird-mcp two-half version skew | `home-manager/terminal.nix:107` | 2026-07-30 | upstream adds a version handshake, or the add-on is declarative |
+| BorgBase MCP native HTTP + headersHelper | `home-manager/personal.nix:114` | 2026-12-02 | `mcp-proxy` speaks MCP `2026-07-28` |
+| zellij fish integration | `home-manager/terminal.nix:331` | 2026-02-18 | home-manager PR #6695 lands in the pinned rev |
 | SDDM → KWallet startup fix | `common.nix:153` | 2026-01-13 | KWallet starts under SDDM without `forceRun` |
 | Monitor EDID override (BenQ XL2420G) | `nixos/desktop.nix:12` | 2025-08-21 | monitor reports a usable EDID on AMD |
 | Bazzite chainload via EDK2 shell | `nixos/desktop.nix:22` | 2026-10-20 | systemd-boot loads from another disk's ESP, or a switch to GRUB/os-prober |
@@ -32,9 +32,9 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | Framework hibernate S4 rollback | `nixie/laptop.nix:45` | 2026-09-16 | the kernel stops wedging amdgpu on a hibernation rollback, or the spurious wakeup source is fixed |
 | esp32 plugdev group | `nixos/esp32.nix:9` | — | a module declares `plugdev` for us |
 | NetworkManager-wait-online disabled | `common.nix:78` | 2025-12-04 | boot no longer hangs on it |
-| Pangolin DNS limited to `*.internal` | `home-manager/home.nix:68` | 2026-12-09 | Pangolin's DNS proxy survives upstream loss, or match domains move to org config |
+| Pangolin DNS limited to `*.internal` | `home-manager/home.nix:63` | 2026-12-09 | Pangolin's DNS proxy survives upstream loss, or match domains move to org config |
 | uv standalone Python `/etc/ssl/cert.pem` | `common.nix:168` | 2026-08-04 | nixpkgs ships `/etc/ssl/cert.pem`, or python-build-standalone finds NixOS certs |
-| nxv forced system libs opt-out | `home-manager/terminal.nix:149` | 2026-11-09 | nixpkgs `nxv` builds with `pkg-config`, `zstd`, and `sqlite` |
+| nxv forced system libs opt-out | `home-manager/terminal.nix:150` | 2026-11-09 | nixpkgs `nxv` builds with `pkg-config`, `zstd`, and `sqlite` |
 | mcp-nixos readOnlyHint patch | `overlays/mcp-nixos.nix:1` | 2026-12-02 | utensils/mcp-nixos#225 merges and the release lands in nixpkgs |
 | pangolin-cli completion cleanup | `overlays/pangolin-cli.nix:1` | 2026-12-07 | fosrl/cli#74 resolves, or the built `pangolin.fish` starts with `# fish completion` |
 
@@ -50,7 +50,7 @@ a fresh `stateVersion` ≥ 26.05 install.
 **Issue** — home-manager changed the default Firefox config path in 26.05; the existing
 profile lives at the old path.
 
-**Fix** — pin the pre-26.05 path. `home-manager/personal.nix:99-100`
+**Fix** — pin the pre-26.05 path. `home-manager/personal.nix:109-110`
 
 ```nix
 configPath = ".mozilla/firefox";
@@ -100,7 +100,7 @@ DISABLE_INSTALLATION_CHECKS = "1";
 
 **Issue** — opencode LSP integration needs to be explicitly enabled to work as expected.
 
-**Fix** — set the flag. `home-manager/personal.nix:116`
+**Fix** — set the flag. `home-manager/personal.nix:138`
 
 ```nix
 lsp = true;
@@ -119,7 +119,7 @@ config file (`opencode.json` has no `env` field, unlike claude-code's settings),
 upstream `programs.opencode` home-manager module exposes no env option nor wraps the binary
 with `--set`.
 
-**Fix** — set it globally in the shell environment. `home-manager/personal.nix:132-137`
+**Fix** — set it globally in the shell environment. `home-manager/personal.nix:155-160`
 
 ```nix
 home.sessionVariables.OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS = "true";
@@ -147,7 +147,7 @@ mean declaring profiles and accounts. Pinning an XPI in the store would also fig
 self-updater.
 
 **Fix** — none available; documented instead. The bridge is declared at
-`home-manager/terminal.nix:106-111`:
+`home-manager/terminal.nix:107-112`:
 
 ```nix
 servers.thunderbird = {
@@ -177,7 +177,7 @@ fields). `mcp-proxy` 0.13.0 (Python `mcp` 1.29) can't speak it, so the Kagi-styl
 fails every `initialize` with `400 Bad Request` (`CONNECTION_CLOSED` in Claude Code).
 
 **Fix** — Claude Code connects directly over HTTP; a `headersHelper` script reads the agenix
-token at connect time, so it never sits in a file. `home-manager/terminal.nix:15-18,107-111`
+token at connect time, so it never sits in a file. `home-manager/personal.nix:11-14,114-118`
 
 ```nix
 servers.borgbase = {
@@ -201,7 +201,7 @@ an unauthenticated entry there.
 
 **Issue** — home-manager's zellij module didn't wire up fish integration until PR #6695.
 
-**Fix** — enable it explicitly. `home-manager/terminal.nix:322`
+**Fix** — enable it explicitly. `home-manager/terminal.nix:331`
 
 ```nix
 enableFishIntegration = true;
@@ -475,7 +475,7 @@ IPv6 GUA). After suspend/resume or a Fios prefix rotation that upstream is unrea
 (`Both DNS servers failed`), so all DNS on the machine fails.
 
 **Fix** — manage `~/.config/pangolin/config.json` with `up.match_domains_dns = ["*.internal" "*.metioe.internal"]`
-so only `*.internal` goes through Pangolin. `home-manager/home.nix:68`
+so only `*.internal` goes through Pangolin. `home-manager/home.nix:63`
 
 ```nix
 xdg.configFile."pangolin/config.json".source = (pkgs.formats.json {}).generate "pangolin-config.json" {
@@ -501,7 +501,7 @@ change, or match domains can be set as org-level config in the Pangolin dashboar
 
 ### uv standalone Python `/etc/ssl/cert.pem`
 
-**Issue** — uv (`home-manager/terminal.nix:164`) downloads **python-build-standalone**
+**Issue** — uv (`home-manager/terminal.nix:166`) downloads **python-build-standalone**
 interpreters into `~/.local/share/uv/python/`. Those builds compile OpenSSL with
 `openssldir=/etc/ssl` (the Debian layout), so their compiled-in defaults are
 `SSL_CERT_FILE=/etc/ssl/cert.pem` and `SSL_CERT_DIR=/etc/ssl/certs` (looked up by *hashed*
@@ -547,7 +547,7 @@ Rust package. The nixpkgs `nxv` package has no `pkg-config`, `zstd`, or `sqlite`
 `LIBSQLITE3_SYS_USE_PKG_CONFIG` before the `bundled` feature that `nxv` enables.
 
 **Fix** — opt out of the forced system libraries, which restores the vendored build.
-`home-manager/terminal.nix:149-150`
+`home-manager/terminal.nix:150-151`
 
 ```nix
 paths = [(pkgs.nxv.overrideAttrs {dontCargoUseSystemLibs = true;})];

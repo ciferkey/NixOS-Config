@@ -12,15 +12,10 @@
       --transport streamablehttp \
       https://mcp.kagi.com/mcp
   '';
-  borgbase-mcp-headers = pkgs.writeShellScript "borgbase-mcp-headers" ''
-    ${lib.getExe pkgs.jq} -n --rawfile t ${config.age.secrets.borgbase-api-token.path} \
-      '{Authorization: "Bearer \($t | rtrimstr("\n"))"}'
-  '';
 in {
   age.secrets.kagi-api-key = {
     rekeyFile = ./secrets/kagi_api_key.age;
   };
-  age.secrets.borgbase-api-token.rekeyFile = ./secrets/borgbase_api_token.age;
 
   age.rekey = {
     masterIdentities = [
@@ -105,11 +100,6 @@ in {
       command = "${kagi-mcp}";
       enabled = true;
     };
-    servers.borgbase = {
-      url = "https://api.borgbase.com/mcp";
-      headersHelper = "${borgbase-mcp-headers}"; # Claude Code-only key; mcp-proxy can't speak 2026-07-28
-      enabled = true;
-    };
     servers.nixos = {
       command = lib.getExe pkgs.mcp-nixos;
       enabled = true; # keep explicit so both clients list it as enabled
@@ -118,10 +108,6 @@ in {
       # Bridge only; the Thunderbird add-on half is installed through
       # Thunderbird's UI and self-updates (see workarounds.md).
       command = lib.getExe pkgs.thunderbird-mcp;
-      enabled = true;
-    };
-    servers.tangled = {
-      command = lib.getExe pkgs.tgmcp;
       enabled = true;
     };
   };

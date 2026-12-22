@@ -9,4 +9,7 @@
   modifications = final: prev:
     (import ./mcp-nixos.nix final prev)
     // (import ./pangolin-cli.nix final prev);
+
+  # Applied by home-manager only; keep out of `modifications`, which is system-wide.
+  tg = import ./tg.nix {inherit inputs;};
 }
