@@ -63,6 +63,7 @@ in {
       alwaysThinkingEnabled = true;
       enabledPlugins = {
         "pyright-lsp@claude-plugins-official" = true;
+        "rust-analyzer-lsp@claude-plugins-official" = true;
         "claude-notifications-go@claude-notifications-go" = true;
       };
       extraKnownMarketplaces = {
