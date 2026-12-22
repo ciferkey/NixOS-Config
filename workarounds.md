@@ -9,7 +9,8 @@ added or removed.
 _Not listed_ (considered and deliberately left out — intentional config, not
 removable-on-fix): zswap/swappiness tuning, the `linuxPackages_latest` pin, `btop`
 `rocmSupport`, Firefox `speechSynthesisSupport`, lanzaboote secure-boot setup, fzf/atuin
-Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flake inputs.
+Ctrl-R, ghostty ssh integration, the `nxv` hosted-API session variable, and third-party flake
+inputs.
 
 ## Summary
 
@@ -22,7 +23,7 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | opencode experimental-subagents env var | `home-manager/personal.nix:155` | 2026-07-17 | a scoped env mechanism exists |
 | thunderbird-mcp two-half version skew | `home-manager/terminal.nix:107` | 2026-07-30 | upstream adds a version handshake, or the add-on is declarative |
 | BorgBase MCP native HTTP + headersHelper | `home-manager/personal.nix:114` | 2026-12-02 | `mcp-proxy` speaks MCP `2026-07-28` |
-| zellij fish integration | `home-manager/terminal.nix:331` | 2026-02-18 | home-manager PR #6695 lands in the pinned rev |
+| zellij fish integration | `home-manager/terminal.nix:322` | 2026-02-18 | home-manager PR #6695 lands in the pinned rev |
 | SDDM → KWallet startup fix | `common.nix:153` | 2026-01-13 | KWallet starts under SDDM without `forceRun` |
 | Monitor EDID override (BenQ XL2420G) | `nixos/desktop.nix:12` | 2025-08-21 | monitor reports a usable EDID on AMD |
 | Bazzite chainload via EDK2 shell | `nixos/desktop.nix:22` | 2026-10-20 | systemd-boot loads from another disk's ESP, or a switch to GRUB/os-prober |
@@ -34,7 +35,6 @@ Ctrl-R, ghostty ssh integration, the `nxv` hosted-API wrap, and third-party flak
 | NetworkManager-wait-online disabled | `common.nix:78` | 2025-12-04 | boot no longer hangs on it |
 | Pangolin DNS limited to `*.internal` | `home-manager/home.nix:63` | 2026-12-09 | Pangolin's DNS proxy survives upstream loss, or match domains move to org config |
 | uv standalone Python `/etc/ssl/cert.pem` | `common.nix:168` | 2026-08-04 | nixpkgs ships `/etc/ssl/cert.pem`, or python-build-standalone finds NixOS certs |
-| nxv forced system libs opt-out | `home-manager/terminal.nix:150` | 2026-11-09 | nixpkgs `nxv` builds with `pkg-config`, `zstd`, and `sqlite` |
 | mcp-nixos readOnlyHint patch | `overlays/mcp-nixos.nix:1` | 2026-12-02 | utensils/mcp-nixos#225 merges and the release lands in nixpkgs |
 | pangolin-cli completion cleanup | `overlays/pangolin-cli.nix:1` | 2026-12-07 | fosrl/cli#74 resolves, or the built `pangolin.fish` starts with `# fish completion` |
 
@@ -201,7 +201,7 @@ an unauthenticated entry there.
 
 **Issue** — home-manager's zellij module didn't wire up fish integration until PR #6695.
 
-**Fix** — enable it explicitly. `home-manager/terminal.nix:331`
+**Fix** — enable it explicitly. `home-manager/terminal.nix:322`
 
 ```nix
 enableFishIntegration = true;
@@ -501,7 +501,7 @@ change, or match domains can be set as org-level config in the Pangolin dashboar
 
 ### uv standalone Python `/etc/ssl/cert.pem`
 
-**Issue** — uv (`home-manager/terminal.nix:166`) downloads **python-build-standalone**
+**Issue** — uv (`home-manager/terminal.nix:154`) downloads **python-build-standalone**
 interpreters into `~/.local/share/uv/python/`. Those builds compile OpenSSL with
 `openssldir=/etc/ssl` (the Debian layout), so their compiled-in defaults are
 `SSL_CERT_FILE=/etc/ssl/cert.pem` and `SSL_CERT_DIR=/etc/ssl/certs` (looked up by *hashed*
@@ -533,33 +533,6 @@ cover us. Both sides are long-lived; treat this as durable.
 **Link** —
 https://discourse.nixos.org/t/fix-ssl-sslcertverificationerror-with-uvs-standalone-python/71138
 and https://github.com/astral-sh/python-build-standalone/issues/858
-
----
-
-## Rust packaging
-
-### nxv forced system libs opt-out
-
-**Issue** — NixOS/nixpkgs#537108 made `rustPlatform.cargoSetupHook` export
-`ZSTD_SYS_USE_PKG_CONFIG=1`, `LIBSQLITE3_SYS_USE_PKG_CONFIG=1`, and similar variables for every
-Rust package. The nixpkgs `nxv` package has no `pkg-config`, `zstd`, or `sqlite` inputs, so
-`zstd-sys` panics and `rehome` fails. `libsqlite3-sys` would fail next, because it checks
-`LIBSQLITE3_SYS_USE_PKG_CONFIG` before the `bundled` feature that `nxv` enables.
-
-**Fix** — opt out of the forced system libraries, which restores the vendored build.
-`home-manager/terminal.nix:150-151`
-
-```nix
-paths = [(pkgs.nxv.overrideAttrs {dontCargoUseSystemLibs = true;})];
-```
-
-**Added** — 2026-11-09
-
-**Remove when** — nixpkgs `nxv` builds with `pkg-config`, `zstd`, and `sqlite`.
-
-**Link** — https://github.com/NixOS/nixpkgs/pull/537108,
-https://github.com/NixOS/nixpkgs/issues/570944, and
-https://github.com/NixOS/nixpkgs/issues/570940
 
 ---
 

@@ -143,28 +143,16 @@ in {
     };
   };
 
-  home.packages = let
-    # Query nxv's hosted index instead of maintaining a ~220MB local DB (which goes stale).
-    nxv-api = pkgs.symlinkJoin {
-      name = "nxv-api";
-      # nixpkgs#570944, #570940: nxv lacks pkg-config, zstd, and sqlite inputs.
-      paths = [(pkgs.nxv.overrideAttrs {dontCargoUseSystemLibs = true;})];
-      nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram $out/bin/nxv --set NXV_API_URL https://nxv.urandom.io
-      '';
-    };
-  in
-    with pkgs; [
-      docker-compose
-      forgejo-cli
-      jq
-      nxv-api
-      python3
-      ripgrep-all
-      unzip
-      uv
-    ];
+  home.packages = with pkgs; [
+    docker-compose
+    forgejo-cli
+    jq
+    nxv
+    python3
+    ripgrep-all
+    unzip
+    uv
+  ];
 
   programs.direnv = {
     enable = true;
@@ -319,6 +307,9 @@ in {
 
   # was: programs.neovim.defaultEditor = true (nvf has no defaultEditor option)
   home.sessionVariables.EDITOR = "nvim";
+
+  # Query nxv's hosted index instead of maintaining a ~220MB local DB (which goes stale).
+  home.sessionVariables.NXV_API_URL = "https://nxv.urandom.io";
 
   programs.nix-index = {
     enable = true;
