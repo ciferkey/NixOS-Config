@@ -90,6 +90,7 @@ in {
         command = lib.getExe ccstatusline;
         padding = 0;
       };
+      worktree.bgIsolation = "none"; # background sessions edit the checkout directly
     };
   };
   xdg.configFile."ccstatusline/settings.json".source = ./ccstatusline-settings.json;
